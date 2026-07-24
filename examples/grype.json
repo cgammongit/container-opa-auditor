@@ -1,0 +1,25 @@
+{
+  "matches": [
+    {
+      "vulnerability": {
+        "id": "CVE-2026-10001",
+        "severity": "Critical",
+        "dataSource": "https://example.invalid/advisory",
+        "fix": {"versions": ["3.2.1"]},
+        "metadata": {"epss": [{"epss": 0.91}], "knownExploited": true}
+      },
+      "artifact": {"name": "openssl", "version": "3.0.0"},
+      "matchDetails": [{"type": "exact-direct-match"}]
+    },
+    {
+      "vulnerability": {
+        "id": "CVE-2026-10002",
+        "severity": "Medium",
+        "fix": {"versions": []},
+        "metadata": {"epss": [{"epss": 0.03}]}
+      },
+      "artifact": {"name": "zlib", "version": "1.2.11"},
+      "matchDetails": [{"type": "cpe-match"}]
+    }
+  ]
+}
