@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Callable
 
 from .grype import parse_matches
-from .models import Assessment, Container
+from .models import Assessment, Container, Vulnerability
 from .policy import evaluate
 from .runtime import discover_containers, scan_image
 
@@ -19,8 +19,12 @@ def assess(
 ) -> Assessment:
     containers = discover()
     findings: list[dict] = []
+    matches_by_image: dict[str, list[Vulnerability]] = {}
     for container in containers:
-        for vulnerability in parse_matches(scanner(container.image)):
+        image = container.image_id or container.image
+        if image not in matches_by_image:
+            matches_by_image[image] = parse_matches(scanner(image))
+        for vulnerability in matches_by_image[image]:
             item = asdict(vulnerability)
             item.update({"container_id": container.id, "container": container.name,
                          "image": container.image})

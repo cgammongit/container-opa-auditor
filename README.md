@@ -27,7 +27,7 @@ defensible prioritization method. This project connects four concerns:
 ## Features
 
 - Enumerates running Docker containers without modifying them.
-- Scans each referenced image with Grype JSON output.
+- Scans each distinct running image by Docker image ID with Grype and attributes findings to every container that uses it.
 - Preserves installed and fixed package versions, match confidence, EPSS and
   known-exploited status when present.
 - Produces a deterministic 0–10 prioritization score.
@@ -120,6 +120,15 @@ python -m unittest discover -s tests -v
 opa test policies -v
 opa fmt --fail policies
 ```
+
+The moved-tag integration test requires a running Linux Docker engine, Grype and OPA on `PATH`, and a current Grype database. It pulls two pinned public images, scopes discovery to its own container, and removes the container and temporary tag afterward.
+
+```bash
+grype db update
+OPA_AUDITOR_INTEGRATION=1 python -m unittest discover -s tests -p 'test_moved_tag_integration.py' -v
+```
+
+In PowerShell, set `$env:OPA_AUDITOR_INTEGRATION = '1'` before running the Python command.
 
 ## Roadmap
 

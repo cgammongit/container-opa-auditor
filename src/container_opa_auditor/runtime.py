@@ -46,4 +46,4 @@ def discover_containers() -> list[Container]:
 
 
 def scan_image(image: str) -> dict[str, Any]:
-    return json.loads(run(["grype", image, "-o", "json", "--by-cve"]))
+    return json.loads(run(["grype", f"docker:{image}", "-o", "json", "--by-cve"]))
