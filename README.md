@@ -136,6 +136,7 @@ In PowerShell, set `$env:OPA_AUDITOR_INTEGRATION = '1'` before running the Pytho
 The Ollama integration test also requires a running Ollama server with TinyLlama.
 It checks the live summary in both reports and verifies that an unreachable
 endpoint preserves the audit evidence, policy decision, and exit code.
+On GitHub, run **Ollama integration** from the **Actions** tab using **Run workflow**.
 
 ```bash
 ollama pull tinyllama
