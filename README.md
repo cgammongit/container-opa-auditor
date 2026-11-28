@@ -147,6 +147,16 @@ In PowerShell, set `$env:OPA_AUDITOR_OLLAMA_INTEGRATION = '1'` before running th
 Python command. Set `OPA_AUDITOR_OLLAMA_URL` if the server uses an address other
 than `http://127.0.0.1:11434`.
 
+## Publishing a release
+
+Push a tag in the form `vMAJOR.MINOR.PATCH` that matches the package version in
+`pyproject.toml`. The Release packages workflow builds the wheel and source
+distribution and smoke-tests the installed wheel against Docker from outside
+the checkout. After the smoke test passes, the workflow attaches both files to
+the GitHub release. It creates the release with generated notes when needed.
+For a test release, use a matching release-candidate version and tag, such as
+`0.1.1rc1` and `v0.1.1rc1`. The workflow publishes the candidate as a prerelease.
+
 ## Roadmap
 
 - Podman and Kubernetes workload discovery
