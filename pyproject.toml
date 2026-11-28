@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "container-opa-auditor"
-version = "0.1.0"
+version = "0.1.1"
 description = "Assess running containers with Grype, OPA, and guarded local AI summaries."
 readme = "README.md"
 requires-python = ">=3.10"
