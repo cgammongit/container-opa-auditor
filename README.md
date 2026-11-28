@@ -133,6 +133,19 @@ OPA_AUDITOR_INTEGRATION=1 python -m unittest discover -s tests -p 'test_*_integr
 
 In PowerShell, set `$env:OPA_AUDITOR_INTEGRATION = '1'` before running the Python command.
 
+The Ollama integration test also requires a running Ollama server with TinyLlama.
+It checks the live summary in both reports and verifies that an unreachable
+endpoint preserves the audit evidence, policy decision, and exit code.
+
+```bash
+ollama pull tinyllama
+OPA_AUDITOR_OLLAMA_INTEGRATION=1 python -m unittest discover -s tests -p 'test_ollama_integration.py' -v
+```
+
+In PowerShell, set `$env:OPA_AUDITOR_OLLAMA_INTEGRATION = '1'` before running the
+Python command. Set `OPA_AUDITOR_OLLAMA_URL` if the server uses an address other
+than `http://127.0.0.1:11434`.
+
 ## Roadmap
 
 - Podman and Kubernetes workload discovery
