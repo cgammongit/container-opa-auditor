@@ -124,11 +124,11 @@ opa fmt --fail src/container_opa_auditor/policies
 
 The CLI uses its bundled policy from any working directory. Pass `--policy-dir` to evaluate your own policies.
 
-The moved-tag integration test runs in GitHub Actions. To run it locally, use a running Linux Docker engine, Grype and OPA on `PATH`, and a current Grype database. The test pulls two pinned public images, scopes discovery to its own container, and removes the container and temporary tag afterward.
+The integration tests run in GitHub Actions. To run them locally, use a running Linux Docker engine, Grype and OPA on `PATH`, and a current Grype database. The tests pull pinned public images, scope discovery to their own containers, and clean up the containers and temporary tags. The moved-tag test runs Grype against the original image ID. The runtime policy test uses fixed scanner evidence and real Docker and OPA to verify `DENY` with exit code `2` for default Alpine and `ALLOW` with exit code `0` for non-root, read-only Alpine.
 
 ```bash
 grype db update
-OPA_AUDITOR_INTEGRATION=1 python -m unittest discover -s tests -p 'test_moved_tag_integration.py' -v
+OPA_AUDITOR_INTEGRATION=1 python -m unittest discover -s tests -p 'test_*_integration.py' -v
 ```
 
 In PowerShell, set `$env:OPA_AUDITOR_INTEGRATION = '1'` before running the Python command.
