@@ -10,9 +10,8 @@ Docker workloads, scans their images with Grype, evaluates vulnerability and
 runtime posture with OPA/Rego, and exports an interactive HTML dashboard plus
 machine-readable JSON.
 
-TinyLlama is an optional report writer—not a source of security truth. CVE IDs,
-versions, remediation, scores, and policy decisions remain deterministic and
-traceable to scanner output and Rego policy.
+TinyLlama optionally selects a finding to highlight in the executive summary.
+The auditor writes the summary from scanner evidence and Rego policy decisions.
 
 ## Why this project
 
@@ -22,7 +21,7 @@ defensible prioritization method. This project connects four concerns:
 1. **Runtime context** from Docker inspection.
 2. **Vulnerability evidence** from Grype.
 3. **Governance decisions** from testable OPA policies.
-4. **Human-readable communication** from a constrained local language model.
+4. **Human-readable reports** with optional prioritization by a local language model.
 
 ## Features
 
@@ -35,8 +34,8 @@ defensible prioritization method. This project connects four concerns:
   filesystems with Rego.
 - Generates searchable, responsive, self-contained HTML.
 - Exports the complete normalized evidence and decisions as JSON.
-- Optionally asks a local TinyLlama model through Ollama for a constrained
-  executive narrative; failure never blocks the report.
+- Uses TinyLlama through Ollama to highlight a finding in the executive summary.
+  If Ollama is unavailable, the summary highlights the highest-ranked finding.
 - Supports a policy-denial exit code for CI/CD usage.
 
 ## Architecture
@@ -107,8 +106,10 @@ This is an operational prioritization score, not a replacement for CVSS.
 
 - Docker metadata and Grype JSON are treated as untrusted input.
 - HTML output escapes all dynamic values.
-- The model receives only a bounded summary, the top ten findings, and OPA
-  violations.
+- The model receives severity, risk, exploitation, and fix availability for up
+  to three top-ranked findings. It selects one to highlight. The auditor writes
+  the summary from the original evidence and uses the highest-ranked finding if
+  Ollama is unavailable or returns an invalid selection.
 - Model text cannot change policy decisions, fixed versions, or rank scores.
 - No report data leaves the machine unless the configured model endpoint does.
 - Synthetic test data is used; no employer or customer telemetry is included.

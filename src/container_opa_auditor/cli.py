@@ -28,7 +28,7 @@ def main(argv: list[str] | None = None) -> int:
     report = assess(args.policy_dir)
     if args.ai:
         report.narrative = summarize(
-            {"summary": report.summary, "top_findings": report.findings[:10],
+            {"summary": report.summary, "top_findings": report.findings[:3],
              "violations": report.policy.get("violations", [])},
             args.ollama_url, args.model,
         )
