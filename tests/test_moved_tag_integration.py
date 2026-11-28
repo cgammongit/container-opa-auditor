@@ -44,11 +44,8 @@ class MovedTagIntegrationTests(unittest.TestCase):
         with patch.dict(os.environ, {"GRYPE_DB_AUTO_UPDATE": "false"}):
             with TemporaryDirectory() as directory:
                 output = Path(directory)
-                policies = Path(__file__).resolve().parents[1] / "policies"
                 with patch.object(runtime, "run", side_effect=run_scoped) as command:
-                    exit_code = cli.main([
-                        "--policy-dir", str(policies), "--output-dir", directory, "--fail-on-deny",
-                    ])
+                    exit_code = cli.main(["--output-dir", directory, "--fail-on-deny"])
                 command.assert_any_call(["grype", f"docker:{original_id}", "-o", "json", "--by-cve"])
                 self.assertEqual(exit_code, 2)
                 self.assertTrue((output / "assessment.html").is_file())

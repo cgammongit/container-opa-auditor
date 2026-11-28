@@ -17,3 +17,6 @@ container-opa-auditor = "container_opa_auditor.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+container_opa_auditor = ["policies/container_audit.rego"]

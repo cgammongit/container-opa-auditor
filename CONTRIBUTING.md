@@ -9,6 +9,6 @@ Before opening a pull request, run:
 ```bash
 python -m unittest discover -s tests -v
 python -m compileall -q src tests
-opa fmt --fail policies
-opa test policies -v
+opa fmt --fail src/container_opa_auditor/policies
+opa test src/container_opa_auditor/policies -v
 ```

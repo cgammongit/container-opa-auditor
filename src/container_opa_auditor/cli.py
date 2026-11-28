@@ -11,7 +11,10 @@ from .reporting import write_html, write_json
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="Assess running containers with Grype and OPA.")
-    p.add_argument("--policy-dir", type=Path, default=Path("policies"))
+    p.add_argument(
+        "--policy-dir", type=Path, default=Path(__file__).resolve().parent / "policies",
+        help="Use a custom policy directory instead of the bundled policy",
+    )
     p.add_argument("--output-dir", type=Path, default=Path("reports"))
     p.add_argument("--ai", action="store_true", help="Generate a guarded TinyLlama narrative")
     p.add_argument("--ollama-url", default="http://127.0.0.1:11434")

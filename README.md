@@ -117,11 +117,13 @@ This is an operational prioritization score, not a replacement for CVSS.
 
 ```bash
 python -m unittest discover -s tests -v
-opa test policies -v
-opa fmt --fail policies
+opa test src/container_opa_auditor/policies -v
+opa fmt --fail src/container_opa_auditor/policies
 ```
 
-The moved-tag integration test requires a running Linux Docker engine, Grype and OPA on `PATH`, and a current Grype database. It pulls two pinned public images, scopes discovery to its own container, and removes the container and temporary tag afterward.
+The CLI uses its bundled policy from any working directory. Pass `--policy-dir` to evaluate your own policies.
+
+The moved-tag integration test runs in GitHub Actions. To run it locally, use a running Linux Docker engine, Grype and OPA on `PATH`, and a current Grype database. The test pulls two pinned public images, scopes discovery to its own container, and removes the container and temporary tag afterward.
 
 ```bash
 grype db update
