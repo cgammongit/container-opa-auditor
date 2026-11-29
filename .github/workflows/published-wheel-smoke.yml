@@ -1,0 +1,85 @@
+name: Published wheel smoke tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Published release tag
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: open-policy-agent/setup-opa@v2
+      - uses: anchore/scan-action/download-grype@v7
+        id: grype
+        with:
+          grype-version: "v0.122.1"
+      - run: echo "$(dirname "$GRYPE_BIN")" >> "$GITHUB_PATH"
+        env:
+          GRYPE_BIN: ${{ steps.grype.outputs.cmd }}
+      - run: grype db update
+      - name: Download and install the published wheel
+        env:
+          TAG: ${{ inputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(rc[0-9]+)?$ ]]; then
+            echo "Expected a version tag, got $TAG" >&2
+            exit 1
+          fi
+          cd "$RUNNER_TEMP"
+          wheel="container_opa_auditor-${TAG#v}-py3-none-any.whl"
+          gh release download "$TAG" --pattern "$wheel"
+          digest=$(gh api "repos/$GH_REPO/releases/tags/$TAG" \
+            --jq ".assets[] | select(.name == \"$wheel\") | .digest")
+          if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "GitHub did not provide a SHA-256 digest for $wheel." >&2
+            exit 1
+          fi
+          printf '%s  %s\n' "${digest#sha256:}" "$wheel" | sha256sum --check
+          python -m venv wheel-smoke
+          wheel-smoke/bin/python -m pip install --no-index --no-deps "$wheel"
+          wheel-smoke/bin/python -m pip check
+      - name: Start Ollama and load TinyLlama
+        run: |
+          docker run --rm -d --name wheel-smoke-ollama -p 127.0.0.1:11434:11434 \
+            ollama/ollama@sha256:1cabd20e1762a7a8444bf4a7110b346d923cd77ab6c97c984434140638c913ec
+          curl --fail --silent --show-error --retry 15 --retry-all-errors \
+            --retry-delay 2 --max-time 5 http://127.0.0.1:11434/api/version
+          docker exec wheel-smoke-ollama ollama pull tinyllama
+      - name: Audit default and hardened Alpine with the installed CLI
+        env:
+          GRYPE_DB_AUTO_UPDATE: "false"
+          TAG: ${{ inputs.tag }}
+        run: |
+          cd "$RUNNER_TEMP"
+          wheel-smoke/bin/python "$GITHUB_WORKSPACE/.github/scripts/smoke_published_wheel.py" "${TAG#v}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: published-wheel-audit-reports
+          path: ${{ runner.temp }}/published-wheel-reports/
+          if-no-files-found: ignore
+      - name: Stop Ollama
+        if: always()
+        run: |
+          if docker container inspect wheel-smoke-ollama >/dev/null 2>&1; then
+            docker stop wheel-smoke-ollama
+          fi

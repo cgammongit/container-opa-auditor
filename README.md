@@ -157,6 +157,12 @@ the GitHub release. It creates the release with generated notes when needed.
 For a test release, use a matching release-candidate version and tag, such as
 `0.1.1rc1` and `v0.1.1rc1`. The workflow publishes the candidate as a prerelease.
 
+After publication, the Published wheel smoke tests workflow downloads and
+verifies the release wheel, then audits default and hardened Alpine with live
+TinyLlama. It uploads the HTML and JSON reports for both runs. To recheck an
+existing release, open **Actions → Published wheel smoke tests → Run workflow**
+and enter its tag.
+
 ## Roadmap
 
 - Podman and Kubernetes workload discovery

@@ -110,3 +110,9 @@ jobs:
           else
             gh release create "$tag" dist/*.whl dist/*.tar.gz --verify-tag --generate-notes
           fi
+
+  published-wheel-smoke:
+    needs: publish
+    uses: ./.github/workflows/published-wheel-smoke.yml
+    with:
+      tag: ${{ github.ref_name }}
